@@ -6,7 +6,7 @@ LC_ALL=en_US.UTF-8
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
 
 # Path to your oh-my-zsh installation.
-export ZSH="/home/rootn/.oh-my-zsh"
+export ZSH="$HOME/.oh-my-zsh"
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,
@@ -121,7 +121,7 @@ unsetopt BEEP
 
 
 # include Z
-. /home/rootn/tools/z/z.sh
+. $HOME/tools/z/z.sh
 
 #  echo "nvm start"
 #  export NVM_DIR="$HOME/.nvm"
@@ -194,7 +194,7 @@ GOPATH=$(go env GOPATH)
 
 
 # Created by `userpath` on 2020-08-04 03:03:48
-PATH="$PATH:/home/rootn/.local/bin"
+PATH="$PATH:$HOME/.local/bin"
 
 stty start undef
 stty -ixon
