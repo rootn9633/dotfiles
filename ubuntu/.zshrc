@@ -182,15 +182,19 @@ export EDITOR=vim
 
 alias plz=sudo
 alias ll="ls -l"
-# alias python=python3
+alias python=python3
 alias synotp="c2 misc synotp"
 
-# PATH varieble for go
+PATH=$PATH:/usr/sbin
 PATH=$PATH:/usr/local/go/bin
 PATH=$PATH:$GOPATH/bin
 
+# PATH varieble for go
+GOPATH=$(go env GOPATH)
+
+
 # Created by `userpath` on 2020-08-04 03:03:48
-export PATH="$PATH:/home/rootn/.local/bin"
+PATH="$PATH:/home/rootn/.local/bin"
 
 stty start undef
 stty -ixon
@@ -201,8 +205,3 @@ fi
 
 export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" # This loads nvm
-
-# GO
-export PATH=$PATH:/usr/local/go/bin
-export PATH=$PATH:$(go env GOPATH)/bin
-export GOPATH=$(go env GOPATH)
