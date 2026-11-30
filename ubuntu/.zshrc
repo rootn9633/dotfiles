@@ -1,6 +1,6 @@
 ENV_SYNOLOGY=false
-LC_CTYPE=en_US.UTF-8
-LC_ALL=en_US.UTF-8
+export LC_CTYPE=en_US.UTF-8
+export LC_ALL=en_US.UTF-8
 
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
@@ -64,7 +64,9 @@ ZSH_THEME="spaceship"
 # "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
 # or set a custom format using the strftime function format specifications,
 # see 'man strftime' for details.
-# HIST_STAMPS="mm/dd/yyyy"/usr/local/etc/profile.d/custom folder than $ZSH/custom?
+# HIST_STAMPS="mm/dd/yyyy"
+
+# Would you like to use another custom folder than $ZSH/custom?
 # ZSH_CUSTOM=/path/to/new-custom-folder
 
 # Which plugins would you like to load?
@@ -121,21 +123,7 @@ unsetopt BEEP
 
 
 # include Z
-. $HOME/tools/z/z.sh
-
-#  echo "nvm start"
-#  export NVM_DIR="$HOME/.nvm"
-#  [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-#  [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-#  echo "nvm end"
-
-
-# Base16 Shell
-# BASE16_SHELL="$HOME/.config/base16-shell/"
-# [ -n "$PS1" ] && \
-#     [ -s "$BASE16_SHELL/profile_helper.sh" ] && \
-#             eval "$("$BASE16_SHELL/profile_helper.sh")"
-# base16_materia
+[ -s "$HOME/tools/z/z.sh" ] && . "$HOME/tools/z/z.sh"
 
 # Spaceship prompt
 SPACESHIP_PROMPT_ORDER=(
@@ -187,10 +175,12 @@ alias synotp="c2 misc synotp"
 
 PATH=$PATH:/usr/sbin
 PATH=$PATH:/usr/local/go/bin
-PATH=$PATH:$GOPATH/bin
 
-# PATH varieble for go
-GOPATH=$(go env GOPATH)
+# Go binaries installed with `go install`
+if command -v go >/dev/null 2>&1; then
+    export GOPATH=$(go env GOPATH)
+    PATH=$PATH:$GOPATH/bin
+fi
 
 
 # Created by `userpath` on 2020-08-04 03:03:48

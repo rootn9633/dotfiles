@@ -1,13 +1,17 @@
+" Group for this file's autocmds, cleared each time the file is sourced
+augroup vimrc
+  autocmd!
+augroup END
+
 let data_dir = has('nvim') ? stdpath('data') . '/site' : '~/.vim'
 if empty(glob(data_dir . '/autoload/plug.vim'))
   silent execute '!curl -fLo '.data_dir.'/autoload/plug.vim --create-dirs  https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
-  autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
+  autocmd vimrc VimEnter * PlugInstall --sync | source $MYVIMRC
 endif
 call plug#begin('~/.vim/plugged')
 " Plugin 'ycm-core/YouCompleteMe'
 Plug 'neoclide/coc.nvim', {'branch': 'release'}
 " Plugin 'Raimondi/delimitMate'
-" Plug 'wakatime/vim-wakatime'
 Plug 'itchyny/lightline.vim'
 Plug 'fatih/vim-go'
 Plug 'tpope/vim-fugitive'
@@ -26,17 +30,17 @@ call plug#end()
 " ----------------------------------------------
 " settings for yaml files
 " ----------------------------------------------
-au! BufNewFile,BufReadPost *.{yaml,yml} set filetype=yaml
-au! BufNewFile,BufReadPost *.{yaml,yml}.gotmpl set filetype=yaml
-au! BufNewFile,BufReadPost *.{yaml,yml}.dec set filetype=yaml
-au! BufNewFile,BufReadPost *.{yaml,yml}.j2 set filetype=yaml
-autocmd FileType yaml setlocal ts=2 sts=2 sw=2 expandtab
+autocmd vimrc BufNewFile,BufReadPost *.{yaml,yml} set filetype=yaml
+autocmd vimrc BufNewFile,BufReadPost *.{yaml,yml}.gotmpl set filetype=yaml
+autocmd vimrc BufNewFile,BufReadPost *.{yaml,yml}.dec set filetype=yaml
+autocmd vimrc BufNewFile,BufReadPost *.{yaml,yml}.j2 set filetype=yaml
+autocmd vimrc FileType yaml setlocal ts=2 sts=2 sw=2 expandtab
 
 "" ----------------------------------------------
 " settings for python files
 " ----------------------------------------------
-au! BufNewFile,BufReadPost *.{py,py.j2} set filetype=python
-autocmd FileType python setlocal ts=4 sts=4 sw=4 expandtab
+autocmd vimrc BufNewFile,BufReadPost *.{py,py.j2} set filetype=python
+autocmd vimrc FileType python setlocal ts=4 sts=4 sw=4 expandtab
 let g:pyindent_open_paren='&sw'
 "let g:pyindent_open_paren=0
 "let g:pyindent_nested_paren = '&sw'
@@ -45,14 +49,13 @@ let g:pyindent_open_paren='&sw'
 "" ----------------------------------------------
 " settings for go files
 " ----------------------------------------------
-au! BufNewFile,BufReadPost *.{go} set filetype=go
+autocmd vimrc BufNewFile,BufReadPost *.{go} set filetype=go
 " autocmd FileType go setlocal ts=4 sts=4 sw=4 expandtab
 
 " ----------------------------------------------
 " fatih/vim-go
 " ----------------------------------------------
 let g:go_fmt_command = "goimports"
-let g:go_autodetect_gopath = 1
 let g:go_list_type = "quickfix"
 
 let g:go_version_warning = 1
@@ -64,9 +67,6 @@ let g:go_highlight_operators = 1
 let g:go_highlight_extra_types = 1
 let g:go_highlight_methods = 1
 let g:go_highlight_generate_tags = 1
-let g:go_gocode_propose_source=0
-
-let g:godef_split=2
 
 " show function definition on cursor
 let g:go_auto_type_info = 1
@@ -75,12 +75,16 @@ set updatetime=100
 " ----------------------------------------------
 " Delete trailing white space on save
 " ----------------------------------------------
+" Markdown, diff and mail files keep their trailing whitespace
 func! DeleteTrailingWS()
-    exe "normal mz"
-    %s/\s\+$//ge
-    exe "normal `z"
+    if index(['markdown', 'diff', 'mail'], &filetype) >= 0
+        return
+    endif
+    let l:view = winsaveview()
+    keeppatterns %s/\s\+$//e
+    call winrestview(l:view)
 endfunc
-autocmd BufWrite * :call DeleteTrailingWS()
+autocmd vimrc BufWrite * call DeleteTrailingWS()
 
 " ----------------------------------------------
 " colorscheme and highlight
@@ -108,7 +112,7 @@ set showtabline=2
 set ts=4 sts=4 sw=4 expandtab
 " Set to auto read when a file is changed from the outside
 set autoread
-au CursorHold * checktime
+autocmd vimrc CursorHold * checktime
 set scrolloff=5
 
 set laststatus=2
@@ -118,10 +122,10 @@ map <C-b> :NERDTreeToggle<CR>
 
 set ve+=onemore
 set mouse=a
-set ttymouse=xterm2
+if !has('nvim')
+  set ttymouse=xterm2
+endif
 
-
-set cursorline
 " set listchars=tab:\|\ ,
 " set list
 
@@ -151,7 +155,7 @@ map <leader><Right> :tabn<CR>
 " Let 'tl' toggle between this and the last accessed tab
 let g:lasttab = 1
 nmap <Leader>tl :exe "tabn ".g:lasttab<CR>
-au TabLeave * let g:lasttab = tabpagenr()"
+autocmd vimrc TabLeave * let g:lasttab = tabpagenr()
 
 " turn off number and indentlines for copying
 map <leader>c :set relativenumber!<CR>:set number!<CR>:IndentLinesToggle<CR>
@@ -159,6 +163,8 @@ map <leader>c :set relativenumber!<CR>:set number!<CR>:IndentLinesToggle<CR>
 " Press F4 to toggle highlighting on/off, and show current value.
 nnoremap <F4> :set hlsearch! hlsearch?<CR>
 
+" coc shows the LSP diagnostics and ALE runs the linters below
+let g:ale_disable_lsp = 1
 let g:ale_linters = {
       \   'python': ['flake8'],
       \}
@@ -201,10 +207,6 @@ set nowritebackup
 " Give more space for displaying messages.
 " set cmdheight=2
 
-" Having longer updatetime (default is 4000 ms = 4 s) leads to noticeable
-" delays and poor user experience.
-set updatetime=300
-
 " Don't pass messages to |ins-completion-menu|.
 set shortmess+=c
 
@@ -245,11 +247,6 @@ else
   inoremap <silent><expr> <c-@> coc#refresh()
 endif
 
-" Make <CR> auto-select the first completion item and notify coc.nvim to
-" format on enter, <cr> could be remapped by other vim plugin
-inoremap <silent><expr> <cr> pumvisible() ? coc#_select_confirm()
-                              \: "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
-
 " Use `[g` and `]g` to navigate diagnostics
 " Use `:CocDiagnostics` to get all diagnostics of current buffer in location list.
 nmap <silent> [g <Plug>(coc-diagnostic-prev)
@@ -275,7 +272,7 @@ function! s:show_documentation()
 endfunction
 
 " Highlight the symbol and its references when holding the cursor.
-autocmd CursorHold * silent call CocActionAsync('highlight')
+autocmd vimrc CursorHold * silent call CocActionAsync('highlight')
 
 " Symbol renaming.
 nmap <leader>rn <Plug>(coc-rename)
